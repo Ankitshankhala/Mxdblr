@@ -55,13 +55,29 @@ const GEO_CHECK_KEY = process.env.GEO_CHECK_KEY || '';
 
 /**
  * The visitor's IP. `NextRequest.ip` was removed in Next 15, so this reads the
- * forwarded headers nginx sets. X-Forwarded-For is a list, client first.
+ * forwarded headers nginx sets.
+ *
+ * Takes the LAST entry of X-Forwarded-For, not the first. nginx builds that
+ * header with $proxy_add_x_forwarded_for, which APPENDS the real socket
+ * address to whatever the visitor already sent — so the last entry is the only
+ * one nginx vouches for, and everything before it is attacker-controlled.
+ *
+ * Reading the first entry (as this did until 2026-12-05) meant a visitor
+ * outside the service area could send `X-Forwarded-For: <any Karnataka IP>`
+ * and walk straight through the block. Verified against production: a spoofed
+ * header produced a 403 for an allowed region and a 200 for a blocked one.
+ * The API never had this bug — Express's `trust proxy: 1` already resolves to
+ * the last entry, which is why api.mxdblr.com reported the true IP throughout.
  */
 function clientIp(request: NextRequest): string {
   const forwarded = request.headers.get('x-forwarded-for');
   if (forwarded) {
-    const first = forwarded.split(',')[0]?.trim();
-    if (first) return first;
+    const parts = forwarded
+      .split(',')
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const nearest = parts[parts.length - 1];
+    if (nearest) return nearest;
   }
   return request.headers.get('x-real-ip')?.trim() || '';
 }
