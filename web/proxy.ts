@@ -78,7 +78,7 @@ async function isOutsideServiceArea(request: NextRequest): Promise<boolean> {
   if (!ip) return false;
 
   try {
-    const res = await fetch(`${API_ORIGIN}/api/geo/check?ip=${encodeURIComponent(ip)}`, {
+    const res = await fetch(`${API_ORIGIN}/api/geo/resolve?ip=${encodeURIComponent(ip)}`, {
       headers: { 'x-geo-key': GEO_CHECK_KEY },
       signal: AbortSignal.timeout(GEO_TIMEOUT_MS),
       cache: 'no-store',

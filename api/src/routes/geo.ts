@@ -24,7 +24,11 @@ const router = Router();
 const GEO_CHECK_KEY = process.env.GEO_CHECK_KEY || '';
 
 /**
- * GET /api/geo/check?ip=<client ip>
+ * GET /api/geo/resolve?ip=<client ip>
+ *
+ * NOT /api/geo/check: routes/notifications.ts already serves that path (it is
+ * mounted at /api and defines /geo/check). Mounting this router at /api/geo
+ * earlier in index.ts would shadow it, so this uses a distinct verb.
  * Header: x-geo-key: <GEO_CHECK_KEY>
  *
  * → { success, configured, allowed, state, resolved, degraded }
@@ -33,7 +37,7 @@ const GEO_CHECK_KEY = process.env.GEO_CHECK_KEY || '';
  * daily quota is spent). `allowed` is true in that case: this endpoint reports
  * what was found, and the caller decides what to do when nothing was.
  */
-router.get('/check', async (req: Request, res: Response): Promise<void> => {
+router.get('/resolve', async (req: Request, res: Response): Promise<void> => {
   if (!GEO_CHECK_KEY) {
     res.json({ success: true, configured: false, allowed: true, state: null, resolved: false });
     return;

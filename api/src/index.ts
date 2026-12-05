@@ -210,7 +210,9 @@ app.use('/api/auth', geoCheckMiddleware, authRouter);
 app.use('/api/products', geoCheckMiddleware, productsRouter);
 app.use('/api/categories', geoCheckMiddleware, categoriesRouter);
 // Internal geo lookup for the web proxy's whole-site block (shared-secret
-// protected; see routes/geo.ts). Never geo-gated itself — that would be circular.
+// protected; see routes/geo.ts). Never geo-gated itself — that would be
+// circular. Serves /api/geo/resolve, NOT /geo/check: notifications.ts already
+// owns that path and is mounted at /api below, so this would shadow it.
 app.use('/api/geo', geoRouter);
 app.use('/api/banners', bannersRouter);
 app.use('/api/brands', brandsRouter);
