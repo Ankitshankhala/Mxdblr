@@ -121,6 +121,7 @@ import { geoCheckMiddleware } from './middleware/geo';
 import authRouter from './routes/auth';
 import productsRouter from './routes/products';
 import categoriesRouter from './routes/categories';
+import geoRouter from './routes/geo';
 import cartRouter from './routes/cart';
 import dealersRouter from './routes/dealers';
 import notificationsRouter from './routes/notifications';
@@ -208,6 +209,9 @@ app.get('/health', (_req: Request, res: Response) => {
 app.use('/api/auth', geoCheckMiddleware, authRouter);
 app.use('/api/products', geoCheckMiddleware, productsRouter);
 app.use('/api/categories', geoCheckMiddleware, categoriesRouter);
+// Internal geo lookup for the web proxy's whole-site block (shared-secret
+// protected; see routes/geo.ts). Never geo-gated itself — that would be circular.
+app.use('/api/geo', geoRouter);
 app.use('/api/banners', bannersRouter);
 app.use('/api/brands', brandsRouter);
 app.use('/api/features', featuresRouter);
